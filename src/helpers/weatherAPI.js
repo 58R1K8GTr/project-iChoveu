@@ -1,9 +1,15 @@
-// Remova os comentários a medida que for implementando as funções
+const apiKey = import.meta.env.VITE_API_KEY;
 
-export const searchCities = (/* term */) => {
-//   seu código aqui
+const baseUrl = `http://api.weatherapi.com/v1/search.json?lang=pt&key=${apiKey}&q=`;
+
+export const searchCities = async (term) => {
+  const url = `${baseUrl}${term}`;
+  const response = await fetch(url);
+  const result = await response.json();
+  if (!result.length) return alert('Nenhuma cidade encontrada');
+  return result;
 };
 
 export const getWeatherByCity = (/* cityURL */) => {
-//   seu código aqui
+  //   seu código aqui
 };
