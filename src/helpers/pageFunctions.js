@@ -1,5 +1,7 @@
 import { searchCities } from './weatherAPI';
 
+const TOKEN = import.meta.env.VITE_API_KEY;
+
 /**
  * Cria um elemento HTML com as informações passadas
  */
@@ -90,11 +92,13 @@ export function createCityElement(cityInfo) {
   const tempElement = createElement('p', 'city-temp', `${temp}º`);
   const conditionElement = createElement('p', 'city-condition', condition);
   const urlElement = createElement('p', 'city-url', url);
+  const buttonSeeForecast = createElement('button', 'forecast-button', 'Ver previsão');
 
   const tempContainer = createElement('div', 'city-temp-container');
   tempContainer.appendChild(conditionElement);
   tempContainer.appendChild(tempElement);
   tempContainer.appendChild(urlElement);
+  tempContainer.appendChild(buttonSeeForecast);
 
   const iconElement = createElement('img', 'condition-icon');
   if (icon) {
@@ -108,7 +112,19 @@ export function createCityElement(cityInfo) {
   cityElement.appendChild(headingElement);
   cityElement.appendChild(infoContainer);
 
-  return cityElement;
+  return [cityElement, buttonSeeForecast, url];
+}
+
+function formatArray({ forecast: { forecastday } }) {
+  return forecastday.map(({ date, day }) => {
+    return {
+      date,
+      maxTemp: day.maxtemp_c,
+      minTemp: day.mintemp_c,
+      condition: day.condition.text,
+      icon: day.condition.icon,
+    };
+  });
 }
 
 /**
@@ -124,7 +140,12 @@ export async function handleSearch(event) {
   const result = await searchCities(searchValue);
   result.forEach(async (city) => {
     const cityResolved = await city;
-    const cityElement = createCityElement(cityResolved);
+    const [cityElement, button, url] = createCityElement(cityResolved);
     ulCities.appendChild(cityElement);
+    button.addEventListener('click', async () => {
+      const response = await fetch(`http://api.weatherapi.com/v1/forecast.json?lang=pt&key=${TOKEN}&q=${url}&days=7`);
+      const resultFetch = await response.json();
+      showForecast(formatArray(resultFetch));
+    });
   });
 }
