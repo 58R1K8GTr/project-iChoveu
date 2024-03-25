@@ -9,8 +9,8 @@ export const getWeatherByCity = async (cityUrl) => {
   const { current, location } = await response.json();
   return {
     temp: current.temp_c,
-    condition: current.text,
-    icon: current.icon,
+    condition: current.condition.text,
+    icon: current.condition.icon,
     country: location.country,
     name: location.name,
     url: cityUrl,
