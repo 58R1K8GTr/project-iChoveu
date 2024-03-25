@@ -77,7 +77,7 @@ export function showForecast(forecastList) {
  * Recebe um objeto com as informações de uma cidade e retorna um elemento HTML
  */
 export function createCityElement(cityInfo) {
-  const { name, country, temp, condition, icon /* , url */ } = cityInfo;
+  const { name, country, temp, condition, icon, url } = cityInfo;
 
   const cityElement = createElement('li', 'city');
 
@@ -89,13 +89,17 @@ export function createCityElement(cityInfo) {
 
   const tempElement = createElement('p', 'city-temp', `${temp}º`);
   const conditionElement = createElement('p', 'city-condition', condition);
+  const urlElement = createElement('p', 'city-url', url);
 
   const tempContainer = createElement('div', 'city-temp-container');
   tempContainer.appendChild(conditionElement);
   tempContainer.appendChild(tempElement);
+  tempContainer.appendChild(urlElement);
 
   const iconElement = createElement('img', 'condition-icon');
-  iconElement.src = icon.replace('64x64', '128x128');
+  if (icon) {
+    iconElement.src = icon.replace('64x64', '128x128');
+  }
 
   const infoContainer = createElement('div', 'city-info-container');
   infoContainer.appendChild(tempContainer);
@@ -118,9 +122,9 @@ export async function handleSearch(event) {
   const searchValue = searchInput.value;
   const ulCities = document.querySelector('#cities');
   const result = await searchCities(searchValue);
-  result.forEach((city) => {
-    const cityElement = createCityElement(city);
+  result.forEach(async (city) => {
+    const cityResolved = await city;
+    const cityElement = createCityElement(cityResolved);
     ulCities.appendChild(cityElement);
   });
-  console.log(result);
 }
