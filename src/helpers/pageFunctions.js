@@ -116,6 +116,6 @@ export function handleSearch(event) {
 
   const searchInput = document.getElementById('search-input');
   const searchValue = searchInput.value;
-  searchCities(searchValue);
-  // seu código aqui
+  const cities = searchCities(searchValue);
+  console.log(cities);
 }
